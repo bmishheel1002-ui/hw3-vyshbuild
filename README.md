@@ -1,4 +1,4 @@
-# VyshBuild - Homework 3
+# VyshBuild - Homework 3 submission
 
 VyshBuild is a small C#/.NET 10 service that accepts a source archive, stores it,
 checks its structure synchronously, and returns a build report. It is an
