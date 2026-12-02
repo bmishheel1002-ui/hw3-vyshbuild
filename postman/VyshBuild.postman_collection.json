@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "VyshBuild API",
+    "description": "API Gateway requests for submitting source archives and viewing build reports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "assignmentId", "value": "HW3" },
+    { "key": "reportId", "value": "replace-with-report-id" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Submit project archive",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "if (pm.response.code === 201) {",
+            "  const body = pm.response.json();",
+            "  pm.collectionVariables.set('reportId', body.report.id);",
+            "  pm.collectionVariables.set('assignmentId', body.report.assignmentId);",
+            "}"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "studentName", "value": "Student Name", "type": "text" },
+            { "key": "assignmentId", "value": "{{assignmentId}}", "type": "text" },
+            { "key": "file", "type": "file", "src": "" }
+          ]
+        },
+        "url": "{{baseUrl}}/api/submissions"
+      }
+    },
+    {
+      "name": "Get one build report",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/{{reportId}}" }
+    },
+    {
+      "name": "Retry analysis for a saved artifact",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"submissionId\": \"replace-with-submission-id\",\n  \"studentName\": \"Student Name\",\n  \"assignmentId\": \"{{assignmentId}}\",\n  \"artifactId\": \"replace-with-artifact-id\",\n  \"fileName\": \"submission.zip\",\n  \"sizeBytes\": 1\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/analysis/retry"
+      }
+    },
+    {
+      "name": "Get reports for assignment",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/assignments/{{assignmentId}}/reports" }
+    },
+    {
+      "name": "Open visual report card",
+      "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/{{assignmentId}}" }
+    }
+  ]
+}
